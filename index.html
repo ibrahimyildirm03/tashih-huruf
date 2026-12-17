@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Tashîh-i hurûf">
 <script>try{const t=localStorage.getItem("th:tema");if(t==='"gunduz"')document.documentElement.dataset.theme="light";if(t==='"gece"')document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#faf6f8,#141014);--card:light-dark(#ffffff,#1f191f);--ink:light-dark(#241a21,#f3ebf0);--mut:light-dark(#7c6d77,#a7979f);
@@ -93,7 +93,7 @@ body.acik #pen{transform:none}
 .al{display:grid;gap:6px;direction:rtl;margin-bottom:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .al.u{grid-template-columns:repeat(3,minmax(0,1fr))}
 .al.ara{margin-top:12px}
-.al span{font-family:Amiri,serif;font-size:32px;line-height:2;text-align:center;background:var(--soft);border-radius:12px;color:var(--ink);white-space:nowrap}
+.al span{font-family:'Scheherazade New',Amiri,serif;font-size:32px;line-height:2.1;text-align:center;background:var(--soft);border-radius:12px;color:var(--ink);white-space:nowrap}
 .kb details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;padding:2px 0}
 .kb details img{margin-top:10px}
 .say{margin-top:14px}
@@ -201,7 +201,7 @@ vav:["Dudakların biraz toparlanmasıyla arasındaki boşluktan çıkar.","Cehr,
 const KALIP=[["Xَ","Xِ","Xُ"],["اَXْ","اِXْ","اُXْ"],["Xَا","Xِي","Xُو"]].concat(
   ["اَ","اِ","اُ","آ","إِيٓ","اُوٓ","اَفْ","اِفْ","اُفْ","اَف","اِف","اُف","اَوِّ","اَيِّ"].map(o=>{const d=o.endsWith("ْ")?["َ","ِ","ُ","ْ"]:["َّ","ِّ","ُّ","ّْ"];return d.map(h=>o+"X"+h)}));
 const HEMZE1={"Xَ":"اَ","Xِ":"اِ","Xُ":"اُ","Xَا":"اٰ","Xِي":"اِي","Xُو":"اُو"};
-function alistirma(id,h){return KALIP.map((r,i)=>`<div class="al${i<3?" u":""}${i===3?" ara":""}">`+r.map(k=>`<span>${(id==="hemze"&&HEMZE1[k])||k.replace("X",h)}</span>`).join("")+`</div>`).join("")}
+function alistirma(id,h){return KALIP.map((r,i)=>`<div class="al${i<3?" u":""}${i===3?" ara":""}">`+r.map(k=>`<span>${(id==="hemze"&&HEMZE1[k])||k.replace("X",(id!=="hemze"&&/ي[ٓ-ّٟ]*X/.test(k)?"ـ":"")+h)}</span>`).join("")+`</div>`).join("")}
 let sayfaGoster=false;
 const E=["esma","أسماء الحروف","Esmâü'l-hurûf","harflerin isimleri",5];
 const G=["genel","مخارج","Diğer dersler","giriş, mahreç, sıfat",3];

@@ -5,9 +5,9 @@
  * bir kez dinlenen ya da "İnternetsiz dinlemek için indir" ile indirilen ders internetsiz çalar.
  * Sayfayı güncelledikten sonra SURUM değerini artırın (ses önbelleği silinmez).
  */
-const SURUM = 'tashih-v3';
+const SURUM = 'tashih-v4';
 const SES = 'tashih-sesler';
-const SABIT = ['./', 'index.html', 'sesler.json', 'manifest.json', 'ikon-192.png', 'ikon-512.png', 'apple-touch-icon.png'];
+const SABIT = ['./', './?kaynak=uygulama', 'index.html', 'sesler.json', 'manifest.json', 'ikon-192.png', 'ikon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -75,7 +75,7 @@ self.addEventListener('fetch', (e) => {
     const c = await caches.open(SURUM);
     const anahtar = istek.mode === 'navigate' ? 'index.html' : istek;
     try {
-      const y = await fetch(istek);
+      const y = await fetch(istek, yerel ? { cache: 'no-cache' } : {});
       if (y && (y.ok || y.type === 'opaque')) c.put(anahtar, y.clone());
       return y;
     } catch (err) {

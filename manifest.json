@@ -4,7 +4,7 @@
   "description": "Ahmet Eryılmaz Hoca'nın tashîh-i hurûf ses kayıtları, harf harf.",
   "lang": "tr",
   "dir": "ltr",
-  "start_url": "./",
+  "start_url": "./?kaynak=uygulama",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

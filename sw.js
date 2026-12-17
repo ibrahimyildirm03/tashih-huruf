@@ -5,7 +5,7 @@
  * bir kez dinlenen ya da "İnternetsiz dinlemek için indir" ile indirilen ders internetsiz çalar.
  * Sayfayı güncelledikten sonra SURUM değerini artırın (ses önbelleği silinmez).
  */
-const SURUM = 'tashih-v1';
+const SURUM = 'tashih-v2';
 const SES = 'tashih-sesler';
 const SABIT = ['./', 'index.html', 'sesler.json', 'manifest.json', 'ikon-192.png', 'ikon-512.png', 'apple-touch-icon.png'];
 
@@ -36,7 +36,7 @@ async function aralik(istek, yanit) {
   return new Response(veri.slice(bas, son + 1), {
     status: 206,
     headers: {
-      'Content-Type': 'audio/mpeg',
+      'Content-Type': yanit.headers.get('Content-Type') || 'audio/mpeg',
       'Content-Range': `bytes ${bas}-${son}/${veri.byteLength}`,
       'Content-Length': String(son - bas + 1),
       'Accept-Ranges': 'bytes',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (e) => {
   if (istek.method !== 'GET') return;
   const url = new URL(istek.url);
 
-  if (url.origin === self.location.origin && /\/sesler\/[^/]+\.mp3$/.test(url.pathname)) {
+  if (url.origin === self.location.origin && /\/(sesler\/[^/]+\.mp3|kitap\/[^/]+)$/.test(url.pathname)) {
     e.respondWith((async () => {
       const c = await caches.open(SES);
       const anahtar = url.origin + url.pathname;

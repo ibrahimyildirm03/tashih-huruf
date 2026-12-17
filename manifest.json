@@ -1,6 +1,6 @@
 {
   "name": "Tashîh-i hurûf",
-  "short_name": "Tashîh",
+  "short_name": "Tashîh-i hurûf",
   "description": "Ahmet Eryılmaz Hoca'nın tashîh-i hurûf ses kayıtları, harf harf.",
   "lang": "tr",
   "dir": "ltr",
@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#123c69",
-  "theme_color": "#123c69",
+  "background_color": "#8a1d55",
+  "theme_color": "#8a1d55",
   "categories": ["education", "music"],
   "icons": [
     { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

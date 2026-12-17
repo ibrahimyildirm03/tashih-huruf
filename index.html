@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tashîh">
+<meta name="apple-mobile-web-app-title" content="Tashîh-i hurûf">
 <script>try{const t=localStorage.getItem("th:tema");if(t==='"gunduz"')document.documentElement.dataset.theme="light";if(t==='"gece"')document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -267,7 +267,8 @@ $("indir").onclick=async()=>{const b=$("indir"),y=$("indiryazi"),L=S.filter(x=>!
   }catch(e){y.textContent="İndirme yarım kaldı, tekrar dene"}
   b.disabled=false;indirciz();if(acik&&acik!=="kitap")pencere()};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-let kurOlay=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();kurOlay=e;$("kur").hidden=false});
+const uygulamada=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+let kurOlay=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(uygulamada)return;kurOlay=e;$("kur").hidden=false});addEventListener("appinstalled",()=>{kurOlay=null;$("kur").hidden=true});
 $("kur").onclick=async()=>{if(!kurOlay)return;kurOlay.prompt();await kurOlay.userChoice.catch(()=>{});kurOlay=null;$("kur").hidden=true};
 a.addEventListener("canplaythrough",()=>{if(cal&&!INEN.has(cal.f))setTimeout(inenler,1500)});
 temaciz();modciz();hizciz();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tashîh-i hurûf</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#8a1d55" id="tc">
+<meta name="theme-color" content="#1e3a5f" id="tc">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#faf6f8,#141014);--card:light-dark(#ffffff,#1f191f);--ink:light-dark(#241a21,#f3ebf0);--mut:light-dark(#7c6d77,#a7979f);
---line:light-dark(#eee3ea,#33293180);--pri:light-dark(#8a1d55,#f08bbd);--on:light-dark(#ffffff,#2a0b1b);--soft:light-dark(#f7e6ef,#3a2131);
---head:light-dark(#8a1d55,#22141d);--headink:#fff3f8;--gold:light-dark(#b07a12,#e8bf62);--pl:light-dark(#2a1622,#0d090c);--plink:#f8eef3;--pls:#ffffff1f;--plh:150px}
+--bg:light-dark(#f6f7fa,#0e1219);--card:light-dark(#ffffff,#161d29);--ink:light-dark(#162033,#e9eef6);--mut:light-dark(#5f6b82,#9aa6ba);
+--line:light-dark(#e0e5ee,#2a344880);--pri:light-dark(#1e3a5f,#e8c77a);--on:light-dark(#ffffff,#1b1503);--soft:light-dark(#e6edf5,#1d2b45);
+--head:light-dark(#1e3a5f,#162238);--headink:#f3f6fb;--gold:light-dark(#a8791f,#e8c77a);--pl:light-dark(#142238,#0a0e15);--plink:#eef2f8;--pls:#ffffff1f;--plh:150px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent}
@@ -30,7 +30,7 @@ header{background:var(--head);color:var(--headink);padding:calc(10px + env(safe-
 header .ic{display:flex;justify-content:flex-end;max-width:960px;margin:auto}
 header .bas{max-width:960px;margin:auto;text-align:center;display:grid;gap:2px}
 h1{margin:0;font-size:clamp(26px,7vw,38px);line-height:1.1;font-weight:800}
-header .ar{font-size:clamp(38px,11vw,56px);line-height:1.35;font-weight:700;color:#ffd9ea}
+header .ar{font-size:clamp(38px,11vw,56px);line-height:1.35;font-weight:700;color:#e8c77a}
 header p{margin:0;font-size:15px;opacity:.85}
 .yuv{appearance:none;border:0;background:#ffffff24;color:inherit;height:40px;min-width:40px;padding:0 12px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:600}
 svg{width:20px;height:20px;fill:currentColor;flex:none}
@@ -111,13 +111,13 @@ body.acik #pen{transform:none}
 #ad{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 #kuyruk{font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
 #mod{appearance:none;border:0;background:var(--pls);color:var(--plink);font-weight:600;font-size:13px;height:36px;padding:0 12px;border-radius:18px;cursor:pointer;display:flex;align-items:center;gap:6px;flex:none}
-#mod.on{background:#f08bbd;color:#2a0b1b}
+#mod.on{background:#e8c77a;color:#1b1503}
 #zm{display:flex;gap:10px;align-items:center;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums;margin-top:2px}
-#bar{flex:1;accent-color:#f08bbd;height:26px}
+#bar{flex:1;accent-color:#e8c77a;height:26px}
 #kt{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #kt button{appearance:none;background:none;border:0;color:var(--plink);font-weight:600;font-size:15px;min-width:44px;height:44px;border-radius:22px;cursor:pointer;display:grid;place-items:center}
 #hiz{background:var(--pls)!important;min-width:52px!important;font-size:14px!important}
-#oyn{background:#f08bbd!important;color:#2a0b1b!important;width:56px;height:56px!important;border-radius:28px!important}
+#oyn{background:#e8c77a!important;color:#1b1503!important;width:56px;height:56px!important;border-radius:28px!important}
 #oyn svg{width:26px;height:26px}
 @media(min-width:700px){#grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#pen,#ort{transition:none}}
@@ -224,7 +224,7 @@ const durum=id=>{const n=ders(id).length;return n?n+" kayıt":"bekleniyor"};
 function temaciz(){
   const t=TEMA.find(x=>x[0]===tema)||TEMA[0];$("temaik").setAttribute("d",t[2]);$("temayazi").textContent=t[1];
   const r=document.documentElement;if(tema==="gunduz")r.dataset.theme="light";else if(tema==="gece")r.dataset.theme="dark";else delete r.dataset.theme;
-  const koyu=tema==="gece"||(tema==="oto"&&matchMedia("(prefers-color-scheme: dark)").matches);$("tc").content=koyu?"#22141d":"#8a1d55";
+  const koyu=tema==="gece"||(tema==="oto"&&matchMedia("(prefers-color-scheme: dark)").matches);$("tc").content=koyu?"#162238":"#1e3a5f";
 }
 function grid(){
   const k=(id,c)=>{const pi=pick.indexOf(id);return`${ders(id).length?"":"bos"} ${pi>=0?"pick":""} ${cal&&cal.h===id?"calan":""} ${c||""}`};

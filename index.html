@@ -85,12 +85,23 @@ body.acik #pen{transform:none}
 .ders small{display:block;color:var(--mut);font-size:13px}
 .ders small b{color:var(--pri);font-weight:600}
 .bekle{color:var(--mut);padding:16px;border:1px dashed var(--line);border-radius:14px;text-align:center;margin-bottom:8px}
+.kb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}
+.kb h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 6px;font-weight:700}
+.kb p{margin:0;line-height:1.5}
+.sif{display:flex;flex-wrap:wrap;gap:6px}
+.sif span{background:var(--soft);color:var(--pri);border-radius:10px;padding:4px 10px;font-weight:600;font-size:14px}
+.al{display:grid;gap:6px;direction:rtl;margin-bottom:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.al.u{grid-template-columns:repeat(3,minmax(0,1fr))}
+.al.ara{margin-top:12px}
+.al span{font-family:Amiri,serif;font-size:32px;line-height:2;text-align:center;background:var(--soft);border-radius:12px;color:var(--ink);white-space:nowrap}
+.kb details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;padding:2px 0}
+.kb details img{margin-top:10px}
 .say{margin-top:14px}
 .say h3{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
-.say img,.kit img{width:100%;height:auto;display:block;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.say img,.kit img,.kb img{width:100%;height:auto;display:block;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .kit img{margin-bottom:12px;aspect-ratio:1}
-:root[data-theme=dark] .say img,:root[data-theme=dark] .kit img{filter:brightness(.88)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .say img,:root:not([data-theme=light]) .kit img{filter:brightness(.88)}}
+:root[data-theme=dark] .kb img,:root[data-theme=dark] .say img,:root[data-theme=dark] .kit img{filter:brightness(.88)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kb img,:root:not([data-theme=light]) .say img,:root:not([data-theme=light]) .kit img{filter:brightness(.88)}}
 .kit a{color:var(--pri);font-weight:600}
 /* oynatıcı */
 #pl{position:fixed;left:0;right:0;bottom:0;z-index:22;background:var(--pl);color:var(--plink);padding:10px 14px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0003}
@@ -156,6 +167,42 @@ body.acik #pen{transform:none}
 // Hasan Hüseyin Varol, Tashîh-i hurûf dersleri sırası (mahreç sırası); s: kitaptaki sayfa resmi
 const H=[["hemze","ء","Hemze"],["he","ه","He"],["ayn","ع","Ayn"],["ha","ح","Hâ"],["gayn","غ","Ğayn"],["hi","خ","Hı"],["kaf","ق","Kâf"],["kef","ك","Kef"],["cim","ج","Cîm"],["sin2","ش","Şın"],["ye","ي","Ye"],["dad","ض","Dâd"],["lam","ل","Lâm"],["nun","ن","Nûn"],["ra","ر","Râ"],["ti","ط","Tı"],["dal","د","Dâl"],["te","ت","Te"],["sad","ص","Sâd"],["sin","س","Sîn"],["ze","ز","Ze"],["zi","ظ","Zı"],["zel","ذ","Zel"],["se","ث","Se"],["fe","ف","Fe"],["be","ب","Be"],["mim","م","Mîm"],["vav","و","Vâv"]];
 H.forEach((x,i)=>x[3]=i+7);
+// Kitaptaki mahreç ve sıfatlar (Varol, Tashîh-i Hurûf Dersleri)
+const M="Mahreci",K={
+hemze:["Boğazın göğüse birleştiği yerden ilk harf olarak çıkar.","Cehir, Şiddet, İstifâle, İnfitah, Ismat, Zuhur"],
+he:["Boğazın göğüse birleştiği yerden ikinci harf olarak çıkar.","Hems, Rihvet, İstifâle, İnfitah, Ismat, Hafâ"],
+ayn:["Boğaz ortasından ilk harf olarak çıkar.","Cehr, Beyniye, İstifâle, İnfitah, Ismat, Zuhur"],
+ha:["Boğazın ortasından ikinci harf olarak çıkar.","Hems, Rihvet, İstifâle, İnfitah, Zuhur, Ismat"],
+gayn:["Boğaz üstünden ilk harf olarak çıkar.","Cehr, Rihvet, İsti'lâ, İnfitah, Ismat, Zuhur"],
+hi:["Boğaz üstünden ikinci harf olarak çıkar.","Hems, Rihvet, İsti'lâ, İnfitah, Zuhur, Ismat"],
+kaf:["Dil kökünün küçük dilin önüne sertçe yapıştırılmasıyla çıkar.","Cehr, Şiddet, İsti'lâ, İnfitah, Kalkale, Ismat, Zuhur"],
+kef:["Büyük dilin kökü ile karşısı yüksek damağın birleşmesinden çıkar.","Hems, Şiddet, İstifâle, İnfitah, Ismat, Zuhur"],
+cim:["Dilin ortasıyla damak çukurundan ilk harf olarak çıkar.","Cehr, Şiddet, İstifâle, İnfitah, Kalkale, Ismat, Zuhur"],
+sin2:["Büyük dilin ortasıyla damak çukurundan ikinci harf olarak çıkar.","Hems, Rihvet, İstifâle, İnfitah, Tefeşşî, Ismat, Zuhur"],
+ye:["Büyük dilin ortasıyla damak çukurundan üçüncü harf olarak çıkar.","Cehr, Rihvet, İstifâle, İnfitah, Lîn, Ismat, Zuhur"],
+dad:["Büyük dilin sağ ya da sol tarafıyla azı dişlerden çıkar.","Cehr, Rihvet, İsti'lâ, Itbak, İstidâle, Ismat, Zuhur"],
+lam:["Dil ucunun ön damağa yapıştırılmasıyla dilin sağ ve sol taraflarından çıkar.","Cehr, Beyniye, İstifâle, İnfitah, İzlak, Zuhur"],
+nun:["Dil ucunun ön damağa yapışmasıyla ses genizden getirilerek çıkar.","Cehr, Beyniye, İstifâle, İnfitah, Ğunne, İzlak, Zuhur"],
+ra:["Dilin yan tarafları damağa yapışır ve ucu boşlukta kalıp, titreşimli olarak çıkar.","Cehr, Beyniye, İstifâle, İnfitah, Tekrir, İzlâk, Zuhur"],
+ti:["Dil ucunun ön damağa şiddetle yapışmasıyla çıkar.","Cehr, Şiddet, İsti'lâ, Itbak, Kalkale, Ismat, Zuhur"],
+dal:["Dil ucunun ön damağa şiddetle yapışmasıyla ince olarak çıkar.","Cehr, Şiddet, İstifâle, İnfitah, Kalkale, Ismat, Zuhur"],
+te:["Dilin ucu üst damağa sıkıca yapışır, sessiz bir harf olarak çıkar.","Hems, Şiddet, İstifâle, İnfitah, Ismat, Zuhur"],
+sad:["Dil ortası damağa yükselir. Ucu alt dişlere dayanır, sessiz ve kalın olarak çıkar.","Hems, Rihvet, İsti'lâ, Itbâk, Safîr, Ismat, Zuhur"],
+sin:["Dil ucu alt ön dişlere dayanır, ön dişler üst üste paralel gelir. İnce ve sessiz olarak çıkar.","Hems, İstifâle, İnfitah, Safîr, Ismat, Zuhur"],
+ze:["Ön dişler üst üste paralel gelir, ses vızıltılı ve sert olarak çıkar.","Cehr, Rihvet, İstifâle, İnfitah, Safîr, Ismat, Zuhur"],
+zi:["Dil ucunun üst dişlerden hafifçe dışarı çıkmasıyla peltek bir harf olarak çıkar. Hocadan bizzat dinleyiniz.","Cehr, Rihvet, İsti'lâ, İtbâk, Ismat, Zuhur"],
+zel:["Dil ucunun üst ön dişlerden hafifçe dışarı çıkmasıyla peltek bir harf olarak çıkar.","Cehr, Rihvet, İstifâle, İnfitah, Ismat, Zuhur"],
+se:["Dil ucunun üst ön dişlerden hafifçe dışarı çıkmasıyla peltek bir harf olarak çıkar.","Hems, Rihvet, İstifâle, İnfitah, Ismat, Zuhur"],
+fe:["Üst ön dişler alt dudağın içerisine basar. Sessiz ve ince olarak çıkar.","Hems, Rihvet, İstifâle, İnfitah, İzlak, Zuhur"],
+be:["Dudakların birbirine paralel olarak sertçe kapanmasıyla çıkar.","Cehr, Şiddet, İstifâle, İnfitah, Kalkale, İzlâk, Zuhur"],
+mim:["Dudakların birbirine paralel olarak hafifçe kapanmasıyla çıkar.","Cehr, Beyniye, İstifâle, İnfitah, Ğunne, İzlâk, Zuhur"],
+vav:["Dudakların biraz toparlanmasıyla arasındaki boşluktan çıkar.","Cehr, Rihvet, İstifâle, İnfitah, Lîn, Ismat, Zuhur"]};
+// Her harf sayfasındaki 65 hâl, kitaptaki sırayla (X = harf); satırlar 3-3-3, sonra 4'erli
+const KALIP=[["Xَ","Xِ","Xُ"],["اَXْ","اِXْ","اُXْ"],["Xَا","Xِي","Xُو"]].concat(
+  ["اَ","اِ","اُ","آ","إِيٓ","اُوٓ","اَفْ","اِفْ","اُفْ","اَف","اِف","اُف","اَوِّ","اَيِّ"].map(o=>{const d=o.endsWith("ْ")?["َ","ِ","ُ","ْ"]:["َّ","ِّ","ُّ","ّْ"];return d.map(h=>o+"X"+h)}));
+const HEMZE1={"Xَ":"اَ","Xِ":"اِ","Xُ":"اُ","Xَا":"اٰ","Xِي":"اِي","Xُو":"اُو"};
+function alistirma(id,h){return KALIP.map((r,i)=>`<div class="al${i<3?" u":""}${i===3?" ara":""}">`+r.map(k=>`<span>${(id==="hemze"&&HEMZE1[k])||k.replace("X",h)}</span>`).join("")+`</div>`).join("")}
+let sayfaGoster=false;
 const E=["esma","أسماء الحروف","Esmâü'l-hurûf","harflerin isimleri",5];
 const G=["genel","مخارج","Diğer dersler","giriş, mahreç, sıfat",3];
 const U=["belirsiz","؟","Eşlenmemiş kayıtlar",""];
@@ -204,7 +251,9 @@ function pencere(){
   $("penad").innerHTML=esc(b[2])+`<small>${b[3]&&typeof b[3]==="string"?esc(b[3])+" · ":""}${durum(acik)}</small>`;
   const sayfa=typeof b[3]==="number"?b[3]:b[4];
   $("peni").innerHTML=(L.length?`<p style="margin:0 0 10px"><button class="btn ana" id="hepcal"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bu harfi çal</button></p>`+L.map((x,i)=>{const p=ls.get("p:"+x.f,0);return`<button class="ders ${cal&&cal.f===x.f?"aktif":""}" data-f="${esc(x.f)}"><i>${cal&&cal.f===x.f&&!a.paused?"❚❚":i+1}</i><div>${esc(x.t)}<small>${x.d?esc(x.d)+" · ":""}${p>5?"kaldığın yer "+fmt(p):"dinlenmedi"}${INEN.has(x.f)?" · <b>telefonda</b>":""}</small></div></button>`}).join(""):`<div class="bekle">Bu bölümün kaydı henüz gelmedi.</div>`)
-    +(sayfa?`<div class="say"><h3>Kitaptaki sayfası</h3><img src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></div>`:"");
+    +(K[acik]?`<div class="kb"><h3>${M}</h3><p>${K[acik][0]}</p></div><div class="kb"><h3>Sıfatları</h3><div class="sif">${K[acik][1].split(", ").map(x=>`<span>${x}</span>`).join("")}</div></div><div class="kb"><h3>Alıştırma</h3><div lang="ar" dir="rtl">${alistirma(acik,b[1])}</div></div><div class="kb"><details id="sydet"${sayfaGoster?" open":""}><summary>Kitaptaki sayfasını göster</summary><img loading="lazy" src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></details></div>`
+      :sayfa?`<div class="say"><h3>Kitaptaki sayfası</h3><img src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></div>`:"");
+  const dt=$("sydet");if(dt)dt.ontoggle=()=>{sayfaGoster=dt.open};
 }
 function ac(id){acik=id;$("peni").scrollTop=0;pencere();document.body.classList.add("acik");$("kapat").focus({preventScroll:true})}
 function kapa(){acik=null;document.body.classList.remove("acik")}

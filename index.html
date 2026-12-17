@@ -74,6 +74,7 @@ body.acik #ort{opacity:1;pointer-events:auto}
 body.acik #pen{transform:none}
 #penb{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 #penb .ar{font-size:46px;line-height:1.3;color:var(--pri);min-width:44px;text-align:center}
+#penb .ar.uzun{font-size:28px;min-width:0}
 #penb h2{margin:0;font-size:21px;line-height:1.2;flex:1}
 #penb h2 small{display:block;font-size:13px;color:var(--mut);font-weight:400}
 #kapat{background:var(--soft);color:var(--pri)}
@@ -94,6 +95,8 @@ body.acik #pen{transform:none}
 .al.u{grid-template-columns:repeat(3,minmax(0,1fr))}
 .al.ara{margin-top:12px}
 .al span{font-family:'Scheherazade New',Amiri,serif;font-size:32px;line-height:2.1;text-align:center;background:var(--soft);border-radius:12px;color:var(--ink);white-space:nowrap}
+.es{text-align:center}.esu{font-family:'Scheherazade New',Amiri,serif;font-size:24px;line-height:1.9;color:var(--pri)}.esb{font-family:'Scheherazade New',Amiri,serif;font-size:26px;line-height:2;margin:4px 0 10px!important;font-weight:700}
+.al span.g2{grid-column:span 2}.es .al span{font-size:28px}.al.es2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}.al.es2 span:last-child{grid-column:span 2}
 .kb details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;padding:2px 0}
 .kb details img{margin-top:10px}
 .say{margin-top:14px}
@@ -203,6 +206,11 @@ const KALIP=[["Xَ","Xِ","Xُ"],["اَXْ","اِXْ","اُXْ"],["Xَا","Xِي
 const HEMZE1={"Xَ":"اَ","Xِ":"اِ","Xُ":"اُ","Xَا":"اٰ","Xِي":"اِي","Xُو":"اُو"};
 function alistirma(id,h){return KALIP.map((r,i)=>`<div class="al${i<3?" u":""}${i===3?" ara":""}">`+r.map(k=>`<span>${(id==="hemze"&&HEMZE1[k])||k.replace("X",(id!=="hemze"&&/ي[ٓ-ّٟ]*X/.test(k)?"ـ":"")+h)}</span>`).join("")+`</div>`).join("")}
 let sayfaGoster=false;
+// Esmâü'l-hurûf sayfası (kitap s. 6)
+const ESMA={ust:["أَعُوذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّجِيمِ","بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ"],bas:"أَسْمَاءُ الْحُرُوفِ الْعَرَبِيَّةِ",
+ ad:["هَمْزُ اَلِفْ","بَا","تَا","ثَا","جِيمْ","حَا","خَا","دَالْ","ذَالْ","رَا","زَا","سِينْ","شِينْ","صَادْ","ضَادْ","طَا","ظَا","عَيْنْ","غَيْنْ","فَا","قَافْ","كَافْ","لَامْ","مِيمْ","نُونْ","وَاوْ","هَا","يَا"],
+ hal:["هَمْزُ مُسَهَّلْ","اَلِفِ مُمَالْ","صَادِ مُشَمّْ","لَامِ مُغَلَّظْ","نُونِ مُخْفٰى"]};
+function esmaKart(){return `<div class="kb es" lang="ar" dir="rtl"><p class="esu">${ESMA.ust.join("<br>")}</p><p class="esb">${ESMA.bas}</p><div class="al">${ESMA.ad.map((x,i)=>`<span${i?"":' class="g2"'}>${x}</span>`).join("")}</div><div class="al es2">${ESMA.hal.map(x=>`<span>${x}</span>`).join("")}</div></div>`}
 const E=["esma","أسماء الحروف","Esmâü'l-hurûf","harflerin isimleri",5];
 const G=["genel","مخارج","Diğer dersler","giriş, mahreç, sıfat",3];
 const U=["belirsiz","؟","Eşlenmemiş kayıtlar",""];
@@ -240,18 +248,19 @@ function grid(){
 function pencere(){
   if(!acik)return;
   if(acik==="kitap"){
-    $("penar").textContent="كتاب";
+    $("penar").textContent="كتاب";$("penar").classList.remove("uzun");
     $("penad").innerHTML="Ders kitabı<small>Hasan Hüseyin Varol · Tashîh-i Hurûf Dersleri</small>";
     if(!$("peni").dataset.k){$("peni").dataset.k=1;$("peni").innerHTML=`<p class="kit"><a href="kitap/tashih-dersleri.pdf" target="_blank" rel="noopener">PDF olarak aç</a></p><div class="kit">`+Array.from({length:34},(_,i)=>`<img loading="lazy" src="kitap/s${String(i+1).padStart(2,"0")}.jpg" alt="Kitap, ${i+1}. resim">`).join("")+`</div>`}
     return;
   }
   delete $("peni").dataset.k;
   const b=bilgi(acik),L=ders(acik);
-  $("penar").textContent=b[1];
+  $("penar").textContent=b[1];$("penar").classList.toggle("uzun",b[1].length>2);
   $("penad").innerHTML=esc(b[2])+`<small>${b[3]&&typeof b[3]==="string"?esc(b[3])+" · ":""}${durum(acik)}</small>`;
   const sayfa=typeof b[3]==="number"?b[3]:b[4];
   $("peni").innerHTML=(L.length?`<p style="margin:0 0 10px"><button class="btn ana" id="hepcal"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bu harfi çal</button></p>`+L.map((x,i)=>{const p=ls.get("p:"+x.f,0);return`<button class="ders ${cal&&cal.f===x.f?"aktif":""}" data-f="${esc(x.f)}"><i>${cal&&cal.f===x.f&&!a.paused?"❚❚":i+1}</i><div>${esc(x.t)}<small>${x.d?esc(x.d)+" · ":""}${p>5?"kaldığın yer "+fmt(p):"dinlenmedi"}${INEN.has(x.f)?" · <b>telefonda</b>":""}</small></div></button>`}).join(""):`<div class="bekle">Bu bölümün kaydı henüz gelmedi.</div>`)
     +(K[acik]?`<div class="kb"><h3>${M}</h3><p>${K[acik][0]}</p></div><div class="kb"><h3>Sıfatları</h3><div class="sif">${K[acik][1].split(", ").map(x=>`<span>${x}</span>`).join("")}</div></div><div class="kb"><h3>Alıştırma</h3><div lang="ar" dir="rtl">${alistirma(acik,b[1])}</div></div><div class="kb"><details id="sydet"${sayfaGoster?" open":""}><summary>Kitaptaki sayfasını göster</summary><img loading="lazy" src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></details></div>`
+      :acik==="esma"?esmaKart()+`<div class="kb"><details id="sydet"${sayfaGoster?" open":""}><summary>Kitaptaki sayfasını göster</summary><img loading="lazy" src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="Esmâ sayfası"></details></div>`
       :sayfa?`<div class="say"><h3>Kitaptaki sayfası</h3><img src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></div>`:"");
   const dt=$("sydet");if(dt)dt.ontoggle=()=>{sayfaGoster=dt.open};
 }

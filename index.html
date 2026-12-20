@@ -6,8 +6,8 @@
 <title>Tashîh-i hurûf</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e3a5f" id="tc">
-<link rel="icon" href="ikon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="ikon-192-lacivert.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-lacivert.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -275,7 +275,7 @@ function yukle(x,oto){
   cal=x;ls.set("son",x.f);a.src=x.f;a.playbackRate=hiz;
   const p=ls.get("p:"+x.f,0);a.addEventListener("loadedmetadata",()=>{if(p&&p<a.duration-3)a.currentTime=p},{once:true});
   const b=bilgi(x.h);$("ad").textContent=b[2]+" · "+x.t;
-  if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:b[2]+" · "+x.t,artist:"Ahmet Eryılmaz",album:"Tashîh-i hurûf",artwork:[{src:"ikon-512.png",sizes:"512x512",type:"image/png"}]});
+  if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:b[2]+" · "+x.t,artist:"Ahmet Eryılmaz",album:"Tashîh-i hurûf",artwork:[{src:"ikon-512-lacivert.png",sizes:"512x512",type:"image/png"}]});
   if(oto)a.play().catch(()=>{});
   ciz();
 }

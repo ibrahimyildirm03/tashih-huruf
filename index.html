@@ -211,6 +211,7 @@ const ESMA={ust:["أَعُوذُ بِاللّٰهِ مِنَ الشَّيْطَ�
  ad:["هَمْزُ اَلِفْ","بَا","تَا","ثَا","جِيمْ","حَا","خَا","دَالْ","ذَالْ","رَا","زَا","سِينْ","شِينْ","صَادْ","ضَادْ","طَا","ظَا","عَيْنْ","غَيْنْ","فَا","قَافْ","كَافْ","لَامْ","مِيمْ","نُونْ","وَاوْ","هَا","يَا"],
  hal:["هَمْزُ مُسَهَّلْ","اَلِفِ مُمَالْ","صَادِ مُشَمّْ","لَامِ مُغَلَّظْ","نُونِ مُخْفٰى"]};
 function esmaKart(){return `<div class="kb es" lang="ar" dir="rtl"><p class="esu">${ESMA.ust.join("<br>")}</p><p class="esb">${ESMA.bas}</p><div class="al">${ESMA.ad.map((x,i)=>`<span${i?"":' class="g2"'}>${x}</span>`).join("")}</div><div class="al es2">${ESMA.hal.map(x=>`<span>${x}</span>`).join("")}</div></div>`}
+const B=["besmele","بِسْمِ اللّٰهِ","Eûzü Besmele","dokununca çalar"];
 const E=["esma","أسماء الحروف","Esmâü'l-hurûf","harflerin isimleri",5];
 const G=["genel","مخارج","Diğer dersler","giriş, mahreç, sıfat",3];
 const U=["belirsiz","؟","Eşlenmemiş kayıtlar",""];
@@ -224,7 +225,7 @@ let S=[],acik=null,cal=null,Q=[],QA="",mod=ls.get("mod","yok"),secim=false,pick=
 const INEN=new Set();
 if(!MOD.some(m=>m[0]===mod))mod="yok";
 const ders=id=>S.filter(x=>x.h===id).sort((x,y)=>(x.s||0)-(y.s||0));
-const bilgi=id=>id==="genel"?G:id==="esma"?E:id==="belirsiz"?U:H.find(x=>x[0]===id);
+const bilgi=id=>id==="genel"?G:id==="besmele"?B:id==="esma"?E:id==="belirsiz"?U:H.find(x=>x[0]===id);
 const kisa=id=>bilgi(id)[2];
 const fmt=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const durum=id=>{const n=ders(id).length;return n?n+" kayıt":"bekleniyor"};
@@ -236,12 +237,12 @@ function temaciz(){
 }
 function grid(){
   const k=(id,c)=>{const pi=pick.indexOf(id);return`${ders(id).length?"":"bos"} ${pi>=0?"pick":""} ${cal&&cal.h===id?"calan":""} ${c||""}`};
-  const genis=([id,ar,ad,alt])=>`<button class="esma ${k(id)}" data-id="${id}"><u>${pick.indexOf(id)+1}</u><b class="ar">${ar}</b><span>${esc(ad)}<small>${esc(alt)}</small></span><small>${durum(id)}</small></button>`;
-  $("ust").innerHTML=genis(E);
+  const genis=([id,ar,ad,alt])=>`<button class="esma ${k(id)}" data-id="${id}"><u>${pick.indexOf(id)+1}</u><b class="ar">${ar}</b><span>${esc(ad)}<small>${esc(alt)}</small></span><small>${id==="besmele"&&ders(id).length?(cal&&cal.h===id&&!a.paused?"❚❚ Duraklat":"▶ Çal"):durum(id)}</small></button>`;
+  $("ust").innerHTML=genis(B)+genis(E);
   $("grid").innerHTML=H.map(([id,ar,ad],i)=>`<button class="h ${k(id)}" data-id="${id}" aria-label="${esc(ad)}, ${durum(id)}"><em>${i+1}</em><u>${pick.indexOf(id)+1}</u><b>${ar}</b><span>${esc(ad)}</span><small>${durum(id)}</small></button>`).join("");
   $("alt").innerHTML=genis(G)+(ders("belirsiz").length?genis(U):"");
   const d=new Set(S.filter(x=>x.h!=="belirsiz").map(x=>x.h)).size;
-  $("ozet").textContent=S.length?`${S.length} kayıt · ${d} bölüm hazır · ${H.length+2-d} bölüm bekleniyor`:"Henüz kayıt yok.";
+  $("ozet").textContent=S.length?`${S.length} kayıt · ${d} bölüm hazır · ${H.length+3-d} bölüm bekleniyor`:"Henüz kayıt yok.";
   $("secyazi").innerHTML=pick.length?"Liste: <b>"+pick.map(id=>esc(kisa(id))).join(" → ")+"</b>":"Listeye eklemek istediğin harflere sırayla dokun.";
   $("calsec").disabled=!pick.some(id=>ders(id).length);
 }
@@ -274,8 +275,8 @@ function yukle(x,oto){
   if(cal&&a.currentTime)ls.set("p:"+cal.f,a.currentTime);
   cal=x;ls.set("son",x.f);a.src=x.f;a.playbackRate=hiz;
   const p=ls.get("p:"+x.f,0);a.addEventListener("loadedmetadata",()=>{if(p&&p<a.duration-3)a.currentTime=p},{once:true});
-  const b=bilgi(x.h);$("ad").textContent=b[2]+" · "+x.t;
-  if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:b[2]+" · "+x.t,artist:"Ahmet Eryılmaz",album:"Tashîh-i hurûf",artwork:[{src:"ikon-512-lacivert.png",sizes:"512x512",type:"image/png"}]});
+  const b=bilgi(x.h);const bas1=x.h==="besmele"?b[2]:b[2]+" · "+x.t;$("ad").textContent=bas1;
+  if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:bas1,artist:"Ahmet Eryılmaz",album:"Tashîh-i hurûf",artwork:[{src:"ikon-512-lacivert.png",sizes:"512x512",type:"image/png"}]});
   if(oto)a.play().catch(()=>{});
   ciz();
 }
@@ -284,6 +285,7 @@ function kom(d,dongu){if(!cal||!Q.length)return;let i=Q.findIndex(x=>x.f===cal.f
 function oynat(){if(!cal){if(Q[0])yukle(Q[0],true);return}a.paused?a.play().catch(()=>{}):a.pause()}
 document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const id=b.dataset.id;
   if(secim){if(id==="belirsiz")return;const i=pick.indexOf(id);i>=0?pick.splice(i,1):pick.push(id);ls.set("pick",pick);grid();return}
+  if(id==="besmele"&&ders(id).length){if(cal&&cal.h===id){kur([id],kisa(id));oynat();kuyruk()}else{kur([id],kisa(id));bas(Q[0])}return}
   ac(id)});
 $("peni").addEventListener("click",e=>{
   if(e.target.closest("#hepcal")){kur([acik],kisa(acik));if(Q[0])bas(Q[0]);return}
@@ -308,7 +310,7 @@ let surk=false;$("bar").oninput=e=>{surk=true;if(a.duration)$("t1").textContent=
 $("bar").onchange=e=>{surk=false;if(a.duration)a.currentTime=e.target.value/1000*a.duration};
 let son=0;a.ontimeupdate=()=>{if(!surk&&a.duration){$("bar").value=a.currentTime/a.duration*1000;$("t1").textContent=fmt(a.currentTime)}if(cal&&Math.abs(a.currentTime-son)>5){son=a.currentTime;ls.set("p:"+cal.f,son)}};
 a.ondurationchange=()=>$("t2").textContent=fmt(a.duration);
-a.onplay=a.onpause=()=>{$("ik").setAttribute("d",a.paused?"M8 5v14l11-7z":"M6 5h4v14H6zm8 0h4v14h-4z");$("oyn").setAttribute("aria-label",a.paused?"Oynat":"Duraklat");if(acik&&acik!=="kitap")pencere()};
+a.onplay=a.onpause=()=>{$("ik").setAttribute("d",a.paused?"M8 5v14l11-7z":"M6 5h4v14H6zm8 0h4v14h-4z");$("oyn").setAttribute("aria-label",a.paused?"Oynat":"Duraklat");grid();if(acik&&acik!=="kitap")pencere()};
 a.onended=()=>{if(!cal)return;ls.set("p:"+cal.f,0);kom(1,mod==="hepsi")};
 a.onerror=()=>{if(cal)$("ad").textContent="Kayıt açılamadı: "+cal.t};
 if("mediaSession"in navigator){const m=navigator.mediaSession;try{m.setActionHandler("play",()=>a.play());m.setActionHandler("pause",()=>a.pause());m.setActionHandler("previoustrack",()=>kom(-1,mod==="hepsi"));m.setActionHandler("nexttrack",()=>kom(1,mod==="hepsi"));m.setActionHandler("seekbackward",()=>a.currentTime=Math.max(0,a.currentTime-10));m.setActionHandler("seekforward",()=>a.currentTime+=10)}catch(e){}}

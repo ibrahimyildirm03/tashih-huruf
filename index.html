@@ -166,9 +166,9 @@ body.acik #pen{transform:none}
 <div id="kt">
 <button id="hiz" aria-label="Hız">1×</button>
 <button id="onc" aria-label="Önceki kayıt"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
-<button id="geri" aria-label="10 saniye geri">−10</button>
+<button id="geri" aria-label="5 saniye geri">−5</button>
 <button id="oyn" aria-label="Oynat"><svg viewBox="0 0 24 24"><path id="ik" d="M8 5v14l11-7z"/></svg></button>
-<button id="ileri" aria-label="10 saniye ileri">+10</button>
+<button id="ileri" aria-label="5 saniye ileri">+5</button>
 <button id="snr" aria-label="Sonraki kayıt"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12h2v12h-2z"/></svg></button>
 <span style="width:52px"></span>
 </div>
@@ -333,7 +333,7 @@ let hiz=+ls.get("hiz","1");if(!HIZ.includes(hiz))hiz=1;
 const hizciz=()=>{$("hiz").textContent=String(hiz).replace(".",",")+"×";a.playbackRate=hiz};
 $("hiz").onclick=()=>{hiz=HIZ[(HIZ.indexOf(hiz)+1)%HIZ.length];ls.set("hiz",String(hiz));hizciz()};
 $("oyn").onclick=oynat;$("onc").onclick=()=>gec(-1);$("snr").onclick=()=>gec(1);
-$("geri").onclick=()=>a.currentTime=Math.max(0,a.currentTime-10);$("ileri").onclick=()=>a.currentTime=Math.min(a.duration||0,a.currentTime+10);
+$("geri").onclick=()=>a.currentTime=Math.max(0,a.currentTime-5);$("ileri").onclick=()=>a.currentTime=Math.min(a.duration||0,a.currentTime+5);
 let surk=false;$("bar").oninput=e=>{surk=true;if(a.duration)$("t1").textContent=fmt(e.target.value/1000*a.duration)};
 $("bar").onchange=e=>{surk=false;if(a.duration)a.currentTime=e.target.value/1000*a.duration};
 let son=0;a.ontimeupdate=()=>{if(!surk&&a.duration){$("bar").value=a.currentTime/a.duration*1000;$("t1").textContent=fmt(a.currentTime)}if(cal&&Math.abs(a.currentTime-son)>5){son=a.currentTime;ls.set("p:"+cal.f,son)}};
@@ -341,7 +341,7 @@ a.ondurationchange=()=>$("t2").textContent=fmt(a.duration);
 a.onplay=a.onpause=()=>{$("ik").setAttribute("d",a.paused?"M8 5v14l11-7z":"M6 5h4v14H6zm8 0h4v14h-4z");$("oyn").setAttribute("aria-label",a.paused?"Oynat":"Duraklat");grid();if(acik&&acik!=="kitap")pencere()};
 a.onended=()=>{if(!cal)return;ls.set("p:"+cal.f,0);kom(1,mod==="hepsi")};
 a.onerror=()=>{if(cal)$("ad").textContent="Kayıt açılamadı: "+cal.t};
-if("mediaSession"in navigator){const m=navigator.mediaSession;try{m.setActionHandler("play",()=>a.play());m.setActionHandler("pause",()=>a.pause());m.setActionHandler("previoustrack",()=>gec(-1));m.setActionHandler("nexttrack",()=>gec(1));m.setActionHandler("seekbackward",()=>a.currentTime=Math.max(0,a.currentTime-10));m.setActionHandler("seekforward",()=>a.currentTime+=10)}catch(e){}}
+if("mediaSession"in navigator){const m=navigator.mediaSession;try{m.setActionHandler("play",()=>a.play());m.setActionHandler("pause",()=>a.pause());m.setActionHandler("previoustrack",()=>gec(-1));m.setActionHandler("nexttrack",()=>gec(1));m.setActionHandler("seekbackward",()=>a.currentTime=Math.max(0,a.currentTime-5));m.setActionHandler("seekforward",()=>a.currentTime+=5)}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(cal)ls.set("p:"+cal.f,a.currentTime)});
 new ResizeObserver(()=>document.documentElement.style.setProperty("--plh",$("pl").offsetHeight+"px")).observe($("pl"));
 // çevrimdışı: indirme ve kurulum

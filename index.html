@@ -47,6 +47,15 @@ main{max-width:960px;margin:auto;padding:14px 12px}
 body.secim #secbar{display:flex}
 #secyazi{flex:1 1 200px;font-size:14px;color:var(--mut)}
 #secyazi b{color:var(--ink)}
+#seclist{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto;overscroll-behavior:contain}
+#seclist:empty{display:none}
+.kez{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;flex:none}
+.kez span{flex:1;font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kez button{appearance:none;border:0;background:var(--soft);color:var(--ink);width:40px;height:40px;border-radius:12px;font:700 20px/1 Figtree,sans-serif;cursor:pointer;flex:none}
+.kez button:disabled{opacity:.4;cursor:default}
+.kez input{appearance:textfield;-moz-appearance:textfield;width:46px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 17px/1 Figtree,sans-serif;text-align:center;padding:0;flex:none}
+.kez input::-webkit-inner-spin-button{appearance:none;margin:0}
+.kez small{color:var(--mut);font-size:13px;flex:none}
 .esma{appearance:none;width:100%;display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px 16px;margin-bottom:10px;cursor:pointer;text-align:start;position:relative}
 .esma b{font:700 30px/1.6 Amiri,serif;color:var(--pri)}
 .esma span{flex:1;font-weight:600}
@@ -140,7 +149,7 @@ body.acik #pen{transform:none}
 <button class="btn" id="indir" hidden><svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg><span id="indiryazi">İnternetsiz dinle</span></button>
 <button class="btn" id="kur" hidden><svg viewBox="0 0 24 24"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 4v14h10V5zm4 9V8h2v6l2-2 1.4 1.4L12 17.8l-4.4-4.4L9 12z"/></svg><span>Uygulamayı yükle</span></button>
 </div>
-<div id="secbar"><span id="secyazi">Listeye eklemek istediğin harflere sırayla dokun.</span><button class="btn" id="temizle">Temizle</button><button class="btn ana" id="calsec">Seçilenleri çal</button></div>
+<div id="secbar"><span id="secyazi">Listeye eklemek istediğin harflere sırayla dokun.</span><div id="seclist"></div><button class="btn" id="temizle">Temizle</button><button class="btn ana" id="calsec">Seçilenleri çal</button></div>
 <div id="ust"></div>
 <div id="grid"></div>
 <div id="alt" class="diger"></div>
@@ -221,7 +230,7 @@ const TEMA=[["oto","Otomatik","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0
 const $=id=>document.getElementById(id);
 const a=$("a"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const ls={get(k,d){try{const v=localStorage.getItem("th:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("th:"+k,JSON.stringify(v))}catch(e){}}};
-let S=[],acik=null,cal=null,Q=[],QA="",mod=ls.get("mod","yok"),secim=false,pick=ls.get("pick",[]),tema=ls.get("tema","oto");
+let S=[],acik=null,cal=null,Q=[],QI=0,QA="",kez=ls.get("kez",{}),mod=ls.get("mod","yok"),secim=false,pick=ls.get("pick",[]),tema=ls.get("tema","oto");
 const INEN=new Set();
 if(!MOD.some(m=>m[0]===mod))mod="yok";
 const ders=id=>S.filter(x=>x.h===id).sort((x,y)=>(x.s||0)-(y.s||0));
@@ -243,7 +252,8 @@ function grid(){
   $("alt").innerHTML=genis(G)+(ders("belirsiz").length?genis(U):"");
   const d=new Set(S.filter(x=>x.h!=="belirsiz").map(x=>x.h)).size;
   $("ozet").textContent=S.length?`${S.length} kayıt · ${d} bölüm hazır · ${H.length+3-d} bölüm bekleniyor`:"Henüz kayıt yok.";
-  $("secyazi").innerHTML=pick.length?"Liste: <b>"+pick.map(id=>esc(kisa(id))).join(" → ")+"</b>":"Listeye eklemek istediğin harflere sırayla dokun.";
+  $("secyazi").textContent=pick.length?"Çalma sırası ve her turda kaç kez çalınacağı:":"Listeye eklemek istediğin harflere sırayla dokun.";
+  $("seclist").innerHTML=pick.map((id,i)=>`<div class="kez" data-kez="${id}"><span>${i+1}. ${esc(kisa(id))}</span><button data-d="-1" aria-label="${esc(kisa(id))}: azalt"${kac(id)<2?" disabled":""}>−</button><input type="number" inputmode="numeric" min="1" max="99" value="${kac(id)}" aria-label="${esc(kisa(id))} kaç kez"><button data-d="1" aria-label="${esc(kisa(id))}: artır"${kac(id)>98?" disabled":""}>+</button><small>kez</small></div>`).join("");
   $("calsec").disabled=!pick.some(id=>ders(id).length);
 }
 function pencere(){
@@ -259,7 +269,7 @@ function pencere(){
   $("penar").textContent=b[1];$("penar").classList.toggle("uzun",b[1].length>2);
   $("penad").innerHTML=esc(b[2])+`<small>${b[3]&&typeof b[3]==="string"?esc(b[3])+" · ":""}${durum(acik)}</small>`;
   const sayfa=typeof b[3]==="number"?b[3]:b[4];
-  $("peni").innerHTML=(L.length?`<p style="margin:0 0 10px"><button class="btn ana" id="hepcal"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bu harfi çal</button></p>`+L.map((x,i)=>{const p=ls.get("p:"+x.f,0);return`<button class="ders ${cal&&cal.f===x.f?"aktif":""}" data-f="${esc(x.f)}"><i>${cal&&cal.f===x.f&&!a.paused?"❚❚":i+1}</i><div>${esc(x.t)}<small>${x.d?esc(x.d)+" · ":""}${p>5?"kaldığın yer "+fmt(p):"dinlenmedi"}${INEN.has(x.f)?" · <b>telefonda</b>":""}</small></div></button>`}).join(""):`<div class="bekle">Bu bölümün kaydı henüz gelmedi.</div>`)
+  $("peni").innerHTML=(L.length?`<p style="margin:0 0 10px"><button class="btn ana" id="hepcal"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Baştan çal</button></p>`+L.map((x,i)=>{const p=ls.get("p:"+x.f,0);return`<button class="ders ${cal&&cal.f===x.f?"aktif":""}" data-f="${esc(x.f)}"><i>${cal&&cal.f===x.f&&!a.paused?"❚❚":i+1}</i><div>${esc(x.t)}<small>${x.d?esc(x.d)+" · ":""}${p>5?"kaldığın yer "+fmt(p):"dinlenmedi"}${INEN.has(x.f)?" · <b>telefonda</b>":""}</small></div></button>`}).join(""):`<div class="bekle">Bu bölümün kaydı henüz gelmedi.</div>`)
     +(K[acik]?`<div class="kb"><h3>${M}</h3><p>${K[acik][0]}</p></div><div class="kb"><h3>Sıfatları</h3><div class="sif">${K[acik][1].split(", ").map(x=>`<span>${x}</span>`).join("")}</div></div><div class="kb"><h3>Alıştırma</h3><div lang="ar" dir="rtl">${alistirma(acik,b[1])}</div></div><div class="kb"><details id="sydet"${sayfaGoster?" open":""}><summary>Kitaptaki sayfasını göster</summary><img loading="lazy" src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></details></div>`
       :acik==="esma"?esmaKart()+`<div class="kb"><details id="sydet"${sayfaGoster?" open":""}><summary>Kitaptaki sayfasını göster</summary><img loading="lazy" src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="Esmâ sayfası"></details></div>`
       :sayfa?`<div class="say"><h3>Kitaptaki sayfası</h3><img src="kitap/s${String(sayfa).padStart(2,"0")}.jpg" alt="${esc(b[2])} sayfası"></div>`:"");
@@ -267,10 +277,14 @@ function pencere(){
 }
 function ac(id){acik=id;$("peni").scrollTop=0;pencere();document.body.classList.add("acik");$("kapat").focus({preventScroll:true})}
 function kapa(){acik=null;document.body.classList.remove("acik")}
-function kuyruk(){if(!cal){$("kuyruk").textContent="";return}const i=Q.findIndex(x=>x.f===cal.f);$("kuyruk").textContent=Q.length>1?QA+" · "+(i+1)+"/"+Q.length:""}
+const parca=i=>{let b=i;while(b>0&&Q[b-1].f===Q[i].f)b--;let e=i;while(e<Q.length-1&&Q[e+1].f===Q[i].f)e++;return[b,e]};
+const cesit=()=>new Set(Q.map(x=>x.f)).size;
+function kuyruk(){let y="";if(cal&&Q.length>1&&Q[QI]&&Q[QI].f===cal.f){const[b,e]=parca(QI);let n=1;for(let i=1;i<=QI;i++)if(Q[i].f!==Q[i-1].f)n++;let t=1;for(let i=1;i<Q.length;i++)if(Q[i].f!==Q[i-1].f)t++;
+  y=(e>b?`${QI-b+1}. tekrar / ${e-b+1} · `:"")+n+"/"+t+" · "+QA}$("kuyruk").textContent=y}
 function ciz(){grid();if(acik!=="kitap")pencere();kuyruk()}
 function modciz(){const m=MOD.find(x=>x[0]===mod);$("modyazi").textContent=m[1];$("mod").classList.toggle("on",mod!=="yok");$("mod").setAttribute("aria-label","Tekrar: "+m[1]);a.loop=mod==="tek"}
-function kur(ids,ad){Q=ids.flatMap(ders);QA=ad;ls.set("q",{ids,ad})}
+const kac=id=>Math.min(99,Math.max(1,Math.round(+kez[id])||1));
+function kur(ids,ad,say){Q=ids.flatMap(id=>Array.from({length:say&&say[id]||1},()=>ders(id)).flat());QI=0;QA=ad;ls.set("q",{ids,ad,say:say||null})}
 function yukle(x,oto){
   if(cal&&a.currentTime)ls.set("p:"+cal.f,a.currentTime);
   cal=x;ls.set("son",x.f);a.src=x.f;a.playbackRate=hiz;
@@ -281,30 +295,37 @@ function yukle(x,oto){
   ciz();
 }
 function bas(x){ls.set("p:"+x.f,0);yukle(x,true)}
-function kom(d,dongu){if(!cal||!Q.length)return;let i=Q.findIndex(x=>x.f===cal.f)+d;if(i>=Q.length){if(!dongu)return;i=0}if(i<0)i=dongu?Q.length-1:0;if(Q[i])bas(Q[i])}
+function kom(d,dongu){if(!cal||!Q.length)return;let i=QI+d;if(i>=Q.length){if(!dongu)return;i=0}if(i<0)i=dongu?Q.length-1:0;if(Q[i]){QI=i;git(Q[i])}}
 // Oklar: çalma listesi varsa onun içinde, yoksa ekrandaki bölüm sırasıyla bütün kayıtlar arasında gezer
 function gec(d){
-  const liste=Q.length>1&&cal&&Q.some(x=>x.f===cal.f),L=liste?Q:[B,E,...H,G].flatMap(x=>ders(x[0]));if(!L.length)return;
+  if(cesit()>1&&cal&&Q.some(x=>x.f===cal.f)){const[b,e]=parca(QI);let i=((d>0?e+1:b-1)+Q.length)%Q.length;if(d<0)i=parca(i)[0];QI=i;git(Q[i]);return}
+  const L=[B,E,...H,G].flatMap(x=>ders(x[0]));if(!L.length)return;
   const i=cal?L.findIndex(x=>x.f===cal.f):-1,x=L[i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length];
-  if(!liste)kur([x.h],kisa(x.h));
+  kur([x.h],kisa(x.h));QI=Math.max(0,Q.findIndex(y=>y.f===x.f));git(x)}
+function git(x){
   if(cal&&acik===cal.h&&x.h!==acik){acik=x.h;$("peni").scrollTop=0}
   bas(x)}
 function oynat(){if(!cal){if(Q[0])yukle(Q[0],true);return}a.paused?a.play().catch(()=>{}):a.pause()}
 document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const id=b.dataset.id;
   if(secim){if(id==="belirsiz")return;const i=pick.indexOf(id);i>=0?pick.splice(i,1):pick.push(id);ls.set("pick",pick);grid();return}
   if(id==="besmele"&&ders(id).length){if(cal&&cal.h===id){kur([id],kisa(id));oynat();kuyruk()}else{kur([id],kisa(id));bas(Q[0])}return}
-  ac(id)});
+  ac(id);
+  // Harfin sayfasına girince o harf çalar; zaten çalıyorsa bölünmez
+  if(ders(id).length){if(cal&&cal.h===id){if(a.paused)oynat()}else{kur([id],kisa(id));bas(Q[0])}}});
+const kezyaz=(id,n)=>{kez[id]=n;kez[id]=kac(id);ls.set("kez",kez);grid()};
+$("seclist").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const id=b.closest("[data-kez]").dataset.kez;kezyaz(id,kac(id)+ +b.dataset.d)});
+$("seclist").addEventListener("change",e=>{const k=e.target.closest("[data-kez]");if(k)kezyaz(k.dataset.kez,+e.target.value)});
 $("peni").addEventListener("click",e=>{
   if(e.target.closest("#hepcal")){kur([acik],kisa(acik));if(Q[0])bas(Q[0]);return}
   const b=e.target.closest(".ders");if(!b)return;const x=S.find(y=>y.f===b.dataset.f);
   if(cal&&cal.f===x.f){oynat();return}
   if(!Q.some(y=>y.f===x.f))kur([x.h],kisa(x.h));
-  yukle(x,true)});
+  QI=Q.findIndex(y=>y.f===x.f);yukle(x,true)});
 $("ort").onclick=kapa;$("kapat").onclick=kapa;addEventListener("keydown",e=>{if(e.key==="Escape"&&acik)kapa()});
 $("kitapbtn").onclick=()=>ac("kitap");
 $("secbtn").onclick=()=>{secim=!secim;document.body.classList.toggle("secim",secim);$("secbtn").classList.toggle("on",secim);$("secbtn").querySelector("span").textContent=secim?"Seçimi bitir":"Çalma listesi yap";grid()};
-$("temizle").onclick=()=>{pick=[];ls.set("pick",pick);grid()};
-$("calsec").onclick=()=>{kur(pick.slice(),pick.map(kisa).join(" → "));if(!Q.length)return;if(mod==="tek"){mod="hepsi";ls.set("mod",mod);modciz()}bas(Q[0]);$("secbtn").click()};
+$("temizle").onclick=()=>{pick=[];kez={};ls.set("pick",pick);ls.set("kez",kez);grid()};
+$("calsec").onclick=()=>{const say=Object.fromEntries(pick.map(id=>[id,kac(id)]));kur(pick.slice(),pick.map(id=>kisa(id)+(say[id]>1?" ×"+say[id]:"")).join(" → "),say);if(!Q.length)return;if(mod==="tek"){mod="hepsi";ls.set("mod",mod);modciz()}bas(Q[0]);$("secbtn").click()};
 $("mod").onclick=()=>{mod=MOD[(MOD.findIndex(m=>m[0]===mod)+1)%MOD.length][0];ls.set("mod",mod);modciz()};
 $("tema").onclick=()=>{tema=TEMA[(TEMA.findIndex(t=>t[0]===tema)+1)%TEMA.length][0];ls.set("tema",tema);temaciz()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",temaciz);
@@ -341,9 +362,9 @@ $("kur").onclick=async()=>{if(!kurOlay||uygulamada)return;kurOlay.prompt();await
 a.addEventListener("canplaythrough",()=>{if(cal&&!INEN.has(cal.f))setTimeout(inenler,1500)});
 temaciz();modciz();hizciz();
 fetch("sesler.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{S=Array.isArray(d)?d:[];pick=pick.filter(id=>bilgi(id));
-  const q=ls.get("q",null);if(q&&Array.isArray(q.ids))kur(q.ids.filter(id=>bilgi(id)),q.ad||"");
+  const q=ls.get("q",null);if(q&&Array.isArray(q.ids))kur(q.ids.filter(id=>bilgi(id)),q.ad||"",q.say);
   const f=ls.get("son",null),x=S.find(y=>y.f===f);
-  if(x){if(!Q.some(y=>y.f===x.f))kur([x.h],kisa(x.h));yukle(x,false)}else ciz();
+  if(x){if(!Q.some(y=>y.f===x.f))kur([x.h],kisa(x.h));QI=Math.max(0,Q.findIndex(y=>y.f===x.f));yukle(x,false)}else ciz();
   inenler();
 }).catch(()=>{S=[];ciz();$("ozet").textContent="Kayıt listesi okunamadı."});
 }

@@ -282,6 +282,13 @@ function yukle(x,oto){
 }
 function bas(x){ls.set("p:"+x.f,0);yukle(x,true)}
 function kom(d,dongu){if(!cal||!Q.length)return;let i=Q.findIndex(x=>x.f===cal.f)+d;if(i>=Q.length){if(!dongu)return;i=0}if(i<0)i=dongu?Q.length-1:0;if(Q[i])bas(Q[i])}
+// Oklar: çalma listesi varsa onun içinde, yoksa ekrandaki bölüm sırasıyla bütün kayıtlar arasında gezer
+function gec(d){
+  const liste=Q.length>1&&cal&&Q.some(x=>x.f===cal.f),L=liste?Q:[B,E,...H,G].flatMap(x=>ders(x[0]));if(!L.length)return;
+  const i=cal?L.findIndex(x=>x.f===cal.f):-1,x=L[i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length];
+  if(!liste)kur([x.h],kisa(x.h));
+  if(cal&&acik===cal.h&&x.h!==acik){acik=x.h;$("peni").scrollTop=0}
+  bas(x)}
 function oynat(){if(!cal){if(Q[0])yukle(Q[0],true);return}a.paused?a.play().catch(()=>{}):a.pause()}
 document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const id=b.dataset.id;
   if(secim){if(id==="belirsiz")return;const i=pick.indexOf(id);i>=0?pick.splice(i,1):pick.push(id);ls.set("pick",pick);grid();return}
@@ -304,7 +311,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",temaciz);
 let hiz=+ls.get("hiz","1");if(!HIZ.includes(hiz))hiz=1;
 const hizciz=()=>{$("hiz").textContent=String(hiz).replace(".",",")+"×";a.playbackRate=hiz};
 $("hiz").onclick=()=>{hiz=HIZ[(HIZ.indexOf(hiz)+1)%HIZ.length];ls.set("hiz",String(hiz));hizciz()};
-$("oyn").onclick=oynat;$("onc").onclick=()=>a.currentTime>5?a.currentTime=0:kom(-1,mod==="hepsi");$("snr").onclick=()=>kom(1,mod==="hepsi");
+$("oyn").onclick=oynat;$("onc").onclick=()=>gec(-1);$("snr").onclick=()=>gec(1);
 $("geri").onclick=()=>a.currentTime=Math.max(0,a.currentTime-10);$("ileri").onclick=()=>a.currentTime=Math.min(a.duration||0,a.currentTime+10);
 let surk=false;$("bar").oninput=e=>{surk=true;if(a.duration)$("t1").textContent=fmt(e.target.value/1000*a.duration)};
 $("bar").onchange=e=>{surk=false;if(a.duration)a.currentTime=e.target.value/1000*a.duration};
@@ -313,7 +320,7 @@ a.ondurationchange=()=>$("t2").textContent=fmt(a.duration);
 a.onplay=a.onpause=()=>{$("ik").setAttribute("d",a.paused?"M8 5v14l11-7z":"M6 5h4v14H6zm8 0h4v14h-4z");$("oyn").setAttribute("aria-label",a.paused?"Oynat":"Duraklat");grid();if(acik&&acik!=="kitap")pencere()};
 a.onended=()=>{if(!cal)return;ls.set("p:"+cal.f,0);kom(1,mod==="hepsi")};
 a.onerror=()=>{if(cal)$("ad").textContent="Kayıt açılamadı: "+cal.t};
-if("mediaSession"in navigator){const m=navigator.mediaSession;try{m.setActionHandler("play",()=>a.play());m.setActionHandler("pause",()=>a.pause());m.setActionHandler("previoustrack",()=>kom(-1,mod==="hepsi"));m.setActionHandler("nexttrack",()=>kom(1,mod==="hepsi"));m.setActionHandler("seekbackward",()=>a.currentTime=Math.max(0,a.currentTime-10));m.setActionHandler("seekforward",()=>a.currentTime+=10)}catch(e){}}
+if("mediaSession"in navigator){const m=navigator.mediaSession;try{m.setActionHandler("play",()=>a.play());m.setActionHandler("pause",()=>a.pause());m.setActionHandler("previoustrack",()=>gec(-1));m.setActionHandler("nexttrack",()=>gec(1));m.setActionHandler("seekbackward",()=>a.currentTime=Math.max(0,a.currentTime-10));m.setActionHandler("seekforward",()=>a.currentTime+=10)}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(cal)ls.set("p:"+cal.f,a.currentTime)});
 new ResizeObserver(()=>document.documentElement.style.setProperty("--plh",$("pl").offsetHeight+"px")).observe($("pl"));
 // çevrimdışı: indirme ve kurulum

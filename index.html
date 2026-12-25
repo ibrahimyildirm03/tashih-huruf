@@ -75,6 +75,12 @@ body.secim .pick u{display:block}
 .calan{box-shadow:inset 0 0 0 2px var(--pri)}
 .calan::after{content:"";position:absolute;bottom:7px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--pri)}
 .diger{margin-top:10px}
+#yerler{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:24px;padding:4px;margin-bottom:12px}
+#yerler button{appearance:none;border:0;background:none;color:var(--pri);font-weight:600;font-size:15px;min-height:44px;border-radius:20px;cursor:pointer;padding:0 8px}
+#yerler button[aria-pressed=true]{background:var(--pri);color:var(--on)}
+#dualar h2{font-size:17px;margin:18px 2px 8px}#dualar h2:first-child{margin-top:4px}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.dl .esma{margin:0}
+[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* harf penceresi */
 #ort{position:fixed;inset:0;background:#0007;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -142,6 +148,7 @@ body.acik #pen{transform:none}
 <div class="bas"><h1>Tashîh-i hurûf</h1><span class="ar">تصحيح الحروف</span><p>Ahmet Eryılmaz Hoca'nın ses kayıtları</p></div>
 </header>
 <main>
+<div id="yerler" role="group" aria-label="Sayfa"><button data-yer="harf">Harfler</button><button data-yer="dua">Dualar ve sureler</button></div>
 <p id="ozet">Yükleniyor…</p>
 <div class="arac">
 <button class="btn" id="secbtn"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-3v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Çalma listesi yap</span></button>
@@ -149,10 +156,11 @@ body.acik #pen{transform:none}
 <button class="btn" id="indir" hidden><svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg><span id="indiryazi">İnternetsiz dinle</span></button>
 <button class="btn" id="kur" hidden><svg viewBox="0 0 24 24"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 4v14h10V5zm4 9V8h2v6l2-2 1.4 1.4L12 17.8l-4.4-4.4L9 12z"/></svg><span>Uygulamayı yükle</span></button>
 </div>
-<div id="secbar"><span id="secyazi">Listeye eklemek istediğin harflere sırayla dokun.</span><div id="seclist"></div><button class="btn" id="temizle">Temizle</button><button class="btn ana" id="calsec">Seçilenleri çal</button></div>
-<div id="ust"></div>
+<div id="secbar"><span id="secyazi">Listeye eklemek istediğin bölümlere sırayla dokun.</span><div id="seclist"></div><button class="btn" id="temizle">Temizle</button><button class="btn ana" id="calsec">Seçilenleri çal</button></div>
+<div id="harfler"><div id="ust"></div>
 <div id="grid"></div>
-<div id="alt" class="diger"></div>
+<div id="alt" class="diger"></div></div>
+<div id="dualar" hidden></div>
 </main>
 <div id="ort"></div>
 <section id="pen" role="dialog" aria-modal="true" aria-labelledby="penad">
@@ -160,7 +168,7 @@ body.acik #pen{transform:none}
 <div id="peni"></div>
 </section>
 <div id="pl"><div>
-<div id="bas"><div><div id="ad">Bir harf seçin</div><div id="kuyruk"></div></div>
+<div id="bas"><div><div id="ad">Bir bölüm seçin</div><div id="kuyruk"></div></div>
 <button id="mod" aria-label="Tekrar modu"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span id="modyazi">Tekrar yok</span></button></div>
 <div id="zm"><span id="t1">0:00</span><input id="bar" type="range" min="0" max="1000" value="0" aria-label="Konum"><span id="t2">0:00</span></div>
 <div id="kt">
@@ -224,17 +232,22 @@ const B=["besmele","بِسْمِ اللّٰهِ","Eûzü Besmele","dokununca ça
 const E=["esma","أسماء الحروف","Esmâü'l-hurûf","harflerin isimleri",5];
 const G=["genel","مخارج","Diğer dersler","giriş, mahreç, sıfat",3];
 const U=["belirsiz","؟","Eşlenmemiş kayıtlar",""];
+// Dualar ve sureler sayfası
+const DUA=[["subhaneke","سُبْحَانَكَ","Sübhâneke"],["tahiyyat","اَلتَّحِيَّاتُ","Ettehiyyâtü"],["salli","اَللّٰهُمَّ صَلِّ","Allâhümme salli"],["barik","اَللّٰهُمَّ بَارِكْ","Allâhümme bârik"],["rabbena","رَبَّنَا","Rabbenâ duaları"]].map(x=>[...x,"namaz duası"]);
+const SURE=[["fatiha","الفاتحة","Fâtiha","1. sûre"],["elm","الٓمٓ","Elif lâm mîm","Bakara sûresinin başı"],
+ ...[["الضحى","Duhâ"],["الشرح","İnşirâh"],["التين","Tîn"],["العلق","Alak"],["القدر","Kadir"],["البينة","Beyyine"],["الزلزلة","Zilzâl"],["العاديات","Âdiyât"],["القارعة","Kâria"],["التكاثر","Tekâsür"],["العصر","Asr"],["الهمزة","Hümeze"],["الفيل","Fîl"],["قريش","Kureyş"],["الماعون","Mâûn"],["الكوثر","Kevser"],["الكافرون","Kâfirûn"],["النصر","Nasr"],["المسد","Tebbet"],["الإخلاص","İhlâs"],["الفلق","Felak"],["الناس","Nâs"]].map(([ar,ad],i)=>["s"+(93+i),ar,ad,(93+i)+". sûre"])];
+const DS=[...DUA,...SURE];
 const MOD=[["yok","Tekrar yok"],["tek","Bu kaydı"],["hepsi","Listeyi"]];
 const HIZ=[0.75,1,1.25,1.5,2];
 const TEMA=[["oto","Otomatik","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z"],["gunduz","Gündüz","M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"],["gece","Gece","M14.5 2a9 9 0 1 0 7.5 13.6A8 8 0 0 1 14.5 2z"]];
 const $=id=>document.getElementById(id);
 const a=$("a"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const ls={get(k,d){try{const v=localStorage.getItem("th:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("th:"+k,JSON.stringify(v))}catch(e){}}};
-let S=[],acik=null,cal=null,Q=[],QI=0,QA="",kez=ls.get("kez",{}),mod=ls.get("mod","yok"),secim=false,pick=ls.get("pick",[]),tema=ls.get("tema","oto");
+let S=[],acik=null,cal=null,Q=[],QI=0,QA="",kez=ls.get("kez",{}),mod=ls.get("mod","yok"),secim=false,pick=ls.get("pick",[]),tema=ls.get("tema","oto"),yer=ls.get("yer","harf")==="dua"?"dua":"harf";
 const INEN=new Set();
 if(!MOD.some(m=>m[0]===mod))mod="yok";
 const ders=id=>S.filter(x=>x.h===id).sort((x,y)=>(x.s||0)-(y.s||0));
-const bilgi=id=>id==="genel"?G:id==="besmele"?B:id==="esma"?E:id==="belirsiz"?U:H.find(x=>x[0]===id);
+const bilgi=id=>id==="genel"?G:id==="besmele"?B:id==="esma"?E:id==="belirsiz"?U:H.find(x=>x[0]===id)||DS.find(x=>x[0]===id);
 const kisa=id=>bilgi(id)[2];
 const fmt=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const durum=id=>{const n=ders(id).length;return n?n+" kayıt":"bekleniyor"};
@@ -250,9 +263,12 @@ function grid(){
   $("ust").innerHTML=genis(B)+genis(E);
   $("grid").innerHTML=H.map(([id,ar,ad],i)=>`<button class="h ${k(id)}" data-id="${id}" aria-label="${esc(ad)}, ${durum(id)}"><em>${i+1}</em><u>${pick.indexOf(id)+1}</u><b>${ar}</b><span>${esc(ad)}</span><small>${durum(id)}</small></button>`).join("");
   $("alt").innerHTML=genis(G)+(ders("belirsiz").length?genis(U):"");
-  const d=new Set(S.filter(x=>x.h!=="belirsiz").map(x=>x.h)).size;
-  $("ozet").textContent=S.length?`${S.length} kayıt · ${d} bölüm hazır · ${H.length+3-d} bölüm bekleniyor`:"Henüz kayıt yok.";
-  $("secyazi").textContent=pick.length?"Çalma sırası ve her turda kaç kez çalınacağı:":"Listeye eklemek istediğin harflere sırayla dokun.";
+  $("dualar").innerHTML=`<h2>Namaz duaları</h2><div class="dl">${DUA.map(genis).join("")}</div><h2>Sureler</h2><div class="dl">${SURE.map(genis).join("")}</div>`;
+  const dua=yer==="dua";$("harfler").hidden=dua;$("dualar").hidden=!dua;
+  document.querySelectorAll("#yerler button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.yer===yer));
+  const T=dua?DS:[B,E,...H,G],n=T.reduce((t,x)=>t+ders(x[0]).length,0)+(dua?0:ders("belirsiz").length),d=T.filter(x=>ders(x[0]).length).length;
+  $("ozet").textContent=n?`${n} kayıt · ${d} bölüm hazır${T.length>d?` · ${T.length-d} bölüm bekleniyor`:""}`:`Henüz kayıt yok · ${T.length} bölüm bekleniyor`;
+  $("secyazi").textContent=pick.length?"Çalma sırası ve her turda kaç kez çalınacağı:":"Listeye eklemek istediğin bölümlere sırayla dokun.";
   $("seclist").innerHTML=pick.map((id,i)=>`<div class="kez" data-kez="${id}"><span>${i+1}. ${esc(kisa(id))}</span><button data-d="-1" aria-label="${esc(kisa(id))}: azalt"${kac(id)<2?" disabled":""}>−</button><input type="number" inputmode="numeric" min="1" max="99" value="${kac(id)}" aria-label="${esc(kisa(id))} kaç kez"><button data-d="1" aria-label="${esc(kisa(id))}: artır"${kac(id)>98?" disabled":""}>+</button><small>kez</small></div>`).join("");
   $("calsec").disabled=!pick.some(id=>ders(id).length);
 }
@@ -296,10 +312,10 @@ function yukle(x,oto){
 }
 function bas(x){ls.set("p:"+x.f,0);yukle(x,true)}
 function kom(d,dongu){if(!cal||!Q.length)return;let i=QI+d;if(i>=Q.length){if(!dongu)return;i=0}if(i<0)i=dongu?Q.length-1:0;if(Q[i]){QI=i;git(Q[i])}}
-// Oklar: çalma listesi varsa onun içinde, yoksa ekrandaki bölüm sırasıyla bütün kayıtlar arasında gezer
+// Oklar: çalma listesi varsa onun içinde, yoksa çalan kaydın sayfasında (harfler ya da dualar) sırayla gezer
 function gec(d){
   if(cesit()>1&&cal&&Q.some(x=>x.f===cal.f)){const[b,e]=parca(QI);let i=((d>0?e+1:b-1)+Q.length)%Q.length;if(d<0)i=parca(i)[0];QI=i;git(Q[i]);return}
-  const L=[B,E,...H,G].flatMap(x=>ders(x[0]));if(!L.length)return;
+  const L=((cal?DS.some(x=>x[0]===cal.h):yer==="dua")?DS:[B,E,...H,G]).flatMap(x=>ders(x[0]));if(!L.length)return;
   const i=cal?L.findIndex(x=>x.f===cal.f):-1,x=L[i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length];
   kur([x.h],kisa(x.h));QI=Math.max(0,Q.findIndex(y=>y.f===x.f));git(x)}
 function git(x){
@@ -312,6 +328,7 @@ document.querySelector("main").addEventListener("click",e=>{const b=e.target.clo
   ac(id);
   // Harfin sayfasına girince o harf çalar; zaten çalıyorsa bölünmez
   if(ders(id).length){if(cal&&cal.h===id){if(a.paused)oynat()}else{kur([id],kisa(id));bas(Q[0])}}});
+$("yerler").onclick=e=>{const b=e.target.closest("[data-yer]");if(!b)return;yer=b.dataset.yer;ls.set("yer",yer);grid()};
 const kezyaz=(id,n)=>{kez[id]=n;kez[id]=kac(id);ls.set("kez",kez);grid()};
 $("seclist").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const id=b.closest("[data-kez]").dataset.kez;kezyaz(id,kac(id)+ +b.dataset.d)});
 $("seclist").addEventListener("change",e=>{const k=e.target.closest("[data-kez]");if(k)kezyaz(k.dataset.kez,+e.target.value)});
